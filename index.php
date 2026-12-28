@@ -452,6 +452,11 @@ function iscae_rewriter(array $config, array $public): callable
                 return $match[1] . $match[2] . $quote . htmlspecialchars($target, ENT_QUOTES | ENT_HTML5, 'UTF-8') . $quote;
             }, $text) ?? $text;
         }
+        $text = preg_replace_callback(
+            '/(?<![A-Z0-9._%+\-])([A-Z0-9._%+\-]+)@(?:www\.)?iscae(?:\.edu)?\.mr(?![A-Z0-9._%+\-])/i',
+            static fn(array $match): string => $match[1] . '@iscae.edu.mr',
+            $text
+        ) ?? $text;
         return $text;
     };
 }
@@ -1066,7 +1071,7 @@ function iscae_health(array $config): void
     $payload = json_encode([
         'status' => 'ok',
         'runtime' => 'php',
-        'version' => '1.0.0',
+        'version' => '1.0.1',
         'cache' => iscae_cache_stats($config),
         'public_origin' => $config['public_origin'],
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
